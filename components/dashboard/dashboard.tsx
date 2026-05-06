@@ -190,7 +190,7 @@ export function Dashboard() {
         </section>
 
         <footer className="pt-2 pb-4 text-center text-[11px] text-muted-foreground">
-          Pulse · Marketing Attribution Demo · Mock data refreshed{" "}
+          Pulse · Marketing Attribution · Mock data refreshed{" "}
           {live ? "every 5s" : "manually"}
         </footer>
       </div>

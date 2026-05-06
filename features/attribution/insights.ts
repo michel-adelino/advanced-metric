@@ -19,31 +19,36 @@ interface InsightsInput {
 export function generateInsights(input: InsightsInput): Insight[] {
   const insights: Insight[] = [];
 
-  const sortedByRoas = [...input.channels].sort((a, b) => b.roas - a.roas);
+  const paidChannels = input.channels.filter(
+    (c) => c.spend > 0 && Number.isFinite(c.roas) && c.roas > 0
+  );
+  const sortedByRoas = [...paidChannels].sort((a, b) => b.roas - a.roas);
   const topChannel = sortedByRoas[0];
   const avgRoas =
-    input.channels.reduce((acc, c) => acc + c.roas, 0) / input.channels.length;
-  if (topChannel) {
+    paidChannels.length > 0
+      ? paidChannels.reduce((acc, c) => acc + c.roas, 0) / paidChannels.length
+      : 0;
+  if (topChannel && avgRoas > 0) {
     const vsAvg = ((topChannel.roas - avgRoas) / avgRoas) * 100;
     insights.push({
       id: "top-channel-roas",
       title: `${topChannel.name} leads on ROAS`,
-      body: `Returning ${formatMultiplier(topChannel.roas)} — that's ${formatSignedPercent(vsAvg)} vs the channel average. Worth allocating more spend here.`,
+      body: `Returning ${formatMultiplier(topChannel.roas)} — that's ${formatSignedPercent(vsAvg)} vs the paid-channel average. Worth allocating more spend here.`,
       severity: "positive",
       metric: formatMultiplier(topChannel.roas),
     });
   }
 
-  const stagesWithDrop = input.funnel.filter((s) => s.dropOffPct > 0);
-  const biggestDrop = stagesWithDrop.reduce(
-    (acc, s) => (s.dropOffPct > acc.dropOffPct ? s : acc),
-    stagesWithDrop[0]
+  const postClickStages = input.funnel.slice(2);
+  const biggestDrop = postClickStages.reduce<typeof postClickStages[number] | undefined>(
+    (acc, s) => (!acc || s.dropOffPct > acc.dropOffPct ? s : acc),
+    undefined
   );
   if (biggestDrop) {
     insights.push({
       id: "biggest-funnel-drop",
-      title: `Biggest drop-off at ${biggestDrop.label}`,
-      body: `Visitors fall off by ${biggestDrop.dropOffPct.toFixed(0)}% at this stage. Review page experience, pricing, and trust signals.`,
+      title: `Biggest drop-off at ${biggestDrop.label} stage`,
+      body: `Visitors fall off by ${biggestDrop.dropOffPct.toFixed(0)}% at this step. Review page experience, pricing, and trust signals.`,
       severity: biggestDrop.dropOffPct > 40 ? "warning" : "neutral",
       metric: `−${biggestDrop.dropOffPct.toFixed(0)}%`,
     });

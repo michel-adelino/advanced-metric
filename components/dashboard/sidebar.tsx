@@ -91,7 +91,7 @@ export function Sidebar() {
       <div className="mt-auto rounded-2xl glass p-4">
         <div className="flex items-center gap-2 text-xs font-medium">
           <Sparkles className="h-3.5 w-3.5 text-primary" />
-          Demo data
+          Live refresh
         </div>
         <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
           Numbers refresh every 5s when{" "}

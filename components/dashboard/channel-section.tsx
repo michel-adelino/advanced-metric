@@ -38,7 +38,9 @@ export function ChannelSection({
   onAttributionChange,
 }: ChannelSectionProps) {
   const totalRevenue = channels.reduce((acc, c) => acc + c.revenue, 0);
-  const sortedByRoas = [...channels].sort((a, b) => b.roas - a.roas);
+  const paidChannels = channels.filter((c) => c.spend > 0);
+  const sortedByRoas = [...paidChannels].sort((a, b) => b.roas - a.roas);
+  const freeChannels = channels.filter((c) => c.spend === 0);
 
   return (
     <Card>
@@ -218,6 +220,28 @@ export function ChannelSection({
                       <span className="tabular-nums font-medium text-foreground">
                         {formatMultiplier(c.roas)}
                       </span>
+                    </div>
+                  </div>
+                ))}
+                {freeChannels.map((c) => (
+                  <div
+                    key={c.key}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border/40 bg-foreground/[0.01] px-2.5 py-1.5 text-xs"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-foreground/[0.04] text-[10px] font-medium text-muted-foreground">
+                        —
+                      </span>
+                      <span className="truncate">{c.name}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                      <span>
+                        Revenue{" "}
+                        <span className="text-foreground/90 tabular-nums">
+                          {formatCurrency(c.revenue, { compact: true })}
+                        </span>
+                      </span>
+                      <span className="text-secondary">Unpaid</span>
                     </div>
                   </div>
                 ))}
